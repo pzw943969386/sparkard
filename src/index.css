@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+:root {
+  /* Bento Grid Design System (Light) */
+  --bento-canvas: #F4F4F5;
+  --bento-card: #FFFFFF;
+  --bento-subtle: #F4F4F5;
+  --bento-subtle-hover: #E9EAEE;
+  --bento-stage-mat: #EAECEF;
+
+  --bento-ink: #111827;
+  --bento-ink-secondary: #4B5563;
+  --bento-ink-muted: #9CA3AF;
+
+  --bento-accent: #2563EB;
+  --bento-accent-hover: #1D4ED8;
+  --bento-accent-soft: #EFF6FF;
+  --bento-accent-ring: rgba(37, 99, 235, 0.22);
+
+  --bento-dark-card: #111827;
+  --bento-dark-card-hover: #1F2937;
+  --bento-dark-card-subtle: rgba(255, 255, 255, 0.1);
+  --bento-dark-ink: #FFFFFF;
+  --bento-dark-muted: rgba(255, 255, 255, 0.6);
+
+  --bento-shadow: 0 1px 2px rgba(17, 24, 39, 0.03), 0 6px 20px rgba(17, 24, 39, 0.035);
+  --bento-shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.03), 0 3px 10px rgba(17, 24, 39, 0.03);
+  --bento-shadow-hover: 0 4px 12px rgba(17, 24, 39, 0.05), 0 12px 28px rgba(17, 24, 39, 0.06);
+  --bento-radius: 24px;
+  --bento-radius-md: 16px;
+  --bento-radius-sm: 12px;
+
+  /* Dynamic palette accent (used for card previews & subtle swatch cues) */
+  --palette-accent: #2563EB;
+  --palette-accent-soft: rgba(37, 99, 235, 0.12);
+
+  /* Legacy alias mappings for compatibility */
+  --accent: var(--bento-accent);
+  --accent-soft: var(--bento-accent-soft);
+  --accent-ring: var(--bento-accent-ring);
+  --surface-page: var(--bento-canvas);
+  --surface-panel: var(--bento-card);
+  --surface-subtle: var(--bento-subtle);
+  --surface-canvas: var(--bento-stage-mat);
+  --ink-primary: var(--bento-ink);
+  --ink-secondary: var(--bento-ink-secondary);
+  --ink-muted: var(--bento-ink-muted);
+  --line-subtle: transparent;
+  --line-strong: rgba(17, 24, 39, 0.12);
+}
+
+.dark {
+  --bento-canvas: #0B0D12;
+  --bento-card: #14171F;
+  --bento-subtle: #1D212C;
+  --bento-subtle-hover: #252B39;
+  --bento-stage-mat: #0E1118;
+
+  --bento-ink: #F9FAFB;
+  --bento-ink-secondary: #9CA3AF;
+  --bento-ink-muted: #6B7280;
+
+  --bento-accent: #2563EB;
+  --bento-accent-hover: #3B82F6;
+  --bento-accent-soft: rgba(37, 99, 235, 0.18);
+  --bento-accent-ring: rgba(59, 130, 246, 0.35);
+
+  --bento-dark-card: #1D2434;
+  --bento-dark-card-hover: #262F44;
+  --bento-dark-card-subtle: rgba(255, 255, 255, 0.09);
+  --bento-dark-ink: #FFFFFF;
+  --bento-dark-muted: rgba(255, 255, 255, 0.62);
+
+  --bento-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.28);
+  --bento-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2), 0 3px 10px rgba(0, 0, 0, 0.22);
+  --bento-shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.36);
+
+  --line-strong: rgba(255, 255, 255, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bento-canvas);
+  color: var(--bento-ink);
+  font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Bento Tile Primitives */
+.bento-tile {
+  background-color: var(--bento-card);
+  border-radius: var(--bento-radius);
+  box-shadow: var(--bento-shadow);
+  border: none;
+  transition: box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.bento-tile-dark {
+  background-color: var(--bento-dark-card);
+  color: var(--bento-dark-ink);
+  border-radius: var(--bento-radius);
+  box-shadow: var(--bento-shadow);
+  border: none;
+  transition: box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.bento-tile-accent {
+  background: linear-gradient(155deg, #2563EB 0%, #1D4ED8 100%);
+  color: #FFFFFF;
+  border-radius: var(--bento-radius);
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.24), 0 2px 6px rgba(37, 99, 235, 0.14);
+  border: none;
+  transition: box-shadow 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+}
+
+.bento-tile-accent:hover:not(:disabled) {
+  box-shadow: 0 12px 30px rgba(37, 99, 235, 0.32), 0 3px 8px rgba(37, 99, 235, 0.18);
+  transform: translateY(-1px);
+}
+
+.bento-tile-accent:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.bento-surface-chip {
+  background-color: var(--bento-subtle);
+  color: var(--bento-ink-secondary);
+  border: none;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.bento-surface-chip:hover:not(:disabled) {
+  background-color: var(--bento-subtle-hover);
+  color: var(--bento-ink);
+}
+
+.bento-input {
+  background-color: var(--bento-subtle);
+  color: var(--bento-ink);
+  border: 2px solid transparent;
+  border-radius: var(--bento-radius-md);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bento-input:focus {
+  outline: none;
+  background-color: var(--bento-card);
+  border-color: var(--bento-accent);
+  box-shadow: 0 0 0 4px var(--bento-accent-ring);
+}
+
+.bento-input::placeholder {
+  color: var(--bento-ink-muted);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Inline Canvas Editable Fields */
+.editable-field {
+  border-radius: 6px;
+  transition: box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.editable-field:hover {
+  box-shadow: 0 0 0 1.5px rgba(37, 99, 235, 0.35);
+}
+
+.editable-field:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.7);
+  background-color: rgba(37, 99, 235, 0.06);
+}
+
+.editable-field-dark:hover {
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.4);
+}
+
+.editable-field-dark:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.72);
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+/* Minimal borderless scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.35);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.6);
+}
