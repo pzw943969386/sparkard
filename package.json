@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Sparkard (灵卡) - AI 图文卡片排版工坊",
+  "description": "Sparkard (灵卡) - 极光磨砂玻璃风文字卡片与 AI 图文排版工坊，33 款全免费样式模板与自动分页导出",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
