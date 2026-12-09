@@ -149,6 +149,114 @@ function llmDevProxyPlugin(): Plugin {
           writeJson(res, 500, { error: message });
         }
       });
+
+      server.middlewares.use('/api/fetch-url', async (req, res, next) => {
+        if (req.method === 'OPTIONS') {
+          res.statusCode = 204;
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+          res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+          res.end();
+          return;
+        }
+        if (req.method !== 'POST') return next();
+
+        try {
+          const raw = await readRequestBody(req);
+          const { url } = JSON.parse(raw) as { url?: string };
+          if (!url || !/^https?:\/\//i.test(url.trim())) {
+            writeJson(res, 400, { error: '请输入有效的 http/https 链接' });
+            return;
+          }
+
+          let parsedUrl: URL;
+          try {
+            parsedUrl = new URL(url.trim());
+          } catch {
+            writeJson(res, 400, { error: '链接格式不正确' });
+            return;
+          }
+
+          const host = parsedUrl.hostname.toLowerCase();
+          const isPrivateHost =
+            host === 'localhost' ||
+            host === '::1' ||
+            host.endsWith('.local') ||
+            /^127\./.test(host) ||
+            /^10\./.test(host) ||
+            /^192\.168\./.test(host) ||
+            /^169\.254\./.test(host) ||
+            /^172\.(1[6-9]|2\d|3[01])\./.test(host);
+
+          if (isPrivateHost) {
+            writeJson(res, 400, { error: '不支持抓取本地或内网地址' });
+            return;
+          }
+
+          const resp = await fetch(parsedUrl.toString(), {
+            signal: AbortSignal.timeout(12000),
+            headers: {
+              'User-Agent':
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+              Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            },
+          });
+
+          if (!resp.ok) {
+            writeJson(res, resp.status, { error: `网页抓取失败 (HTTP ${resp.status})` });
+            return;
+          }
+
+          const html = (await resp.text()).slice(0, 1_500_000);
+          const decodeEntities = (str: string) =>
+            str
+              .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+              .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+              .replace(/&nbsp;/g, ' ')
+              .replace(/&amp;/g, '&')
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+              .replace(/&quot;/g, '"')
+              .replace(/&#39;/g, "'");
+
+          const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+          const title = decodeEntities((titleMatch?.[1] ?? '').replace(/\s+/g, ' ').trim());
+
+          // Extract main body text cleanly
+          const bodyMatch =
+            html.match(/<div[^>]+id=["']js_content["'][^>]*>([\s\S]*?)<\/div>\s*<script/i) ||
+            html.match(/<article[^>]*>([\s\S]*?)<\/article>/i) ||
+            html.match(/<main[^>]*>([\s\S]*?)<\/main>/i) ||
+            html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+
+          const rawBody = bodyMatch?.[1] ?? html;
+          const cleaned = decodeEntities(
+            rawBody
+              .replace(/<script[\s\S]*?<\/script>/gi, '')
+              .replace(/<style[\s\S]*?<\/style>/gi, '')
+              .replace(/<noscript[\s\S]*?<\/noscript>/gi, '')
+              .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, '\n# $1\n')
+              .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, '\n## $1\n')
+              .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, '\n### $1\n')
+              .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, '\n- $1')
+              .replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, '\n> $1\n')
+              .replace(/<\/(p|div|section|br|tr)>/gi, '\n')
+              .replace(/<br\s*\/?>/gi, '\n')
+              .replace(/<[^>]+>/g, '')
+          )
+            .replace(/[ \t]+\n/g, '\n')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+
+          writeJson(res, 200, {
+            title,
+            content: title && !cleaned.startsWith('#') ? `# ${title}\n\n${cleaned}` : cleaned,
+          });
+        } catch (err) {
+          const message = err instanceof Error ? err.message : '网页导入失败';
+          writeJson(res, 500, { error: message });
+        }
+      });
     },
   };
 }

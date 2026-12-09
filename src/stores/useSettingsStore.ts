@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { LLMProviderId, LLMSettings } from '@/types/studio';
+import type { LLMProviderId, LLMSettings } from '@/types/cardStudio';
 import { PROVIDER_PRESETS } from '@/config/providers';
 
 interface SettingsState {
